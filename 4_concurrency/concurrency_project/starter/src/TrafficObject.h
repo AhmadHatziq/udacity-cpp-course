@@ -27,6 +27,7 @@ public:
     ObjectType getType() { return _type; }
 
     // typical behaviour methods
+    // Can be implemented & overridded by sub class 
     virtual void simulate(){};
 
 protected:
