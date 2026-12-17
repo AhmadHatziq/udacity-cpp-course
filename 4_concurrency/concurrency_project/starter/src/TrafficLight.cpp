@@ -40,7 +40,20 @@ void TrafficLight::waitForGreen()
 
 void TrafficLight::simulate()
 {
-    // TODO: FP.2b : Finally, the private method „cycleThroughPhases“ should be started in a thread when the public method „simulate“ is called. To do this, use the thread queue in the base class. 
+    // TODO: FP.2b : Finally, the private method „cycleThroughPhases“ should be started in a thread when the public method „simulate“ is called. 
+    // To do this, use the thread queue in the base class. 
+
+    // cycleThroughPhases() has an infinite loop and must be called via a seperate thread. Else will be blocked forever 
+    // Create a thread, launch `cycleThroughPhases()` and store the thread in the vector `threads`. 
+    // TrafficLight inherits from TrafficObject class, which contains a protected `threads` object, which is a vector of threads objects.  
+
+    // Access the inherited thread vector.
+
+    // Construct a new std::thread inside the vector.
+    // Pass a function pointer and `this` to the thread constructor 
+    // Construct the thread directly into the vector via `emplace_back`
+    threads.emplace_back(&TrafficLight::cycleThroughPhases, this); // Use `emplace_back` over `push_back` due to efficiency
+
 }
 
 TrafficLightPhase TrafficLight::getCurrentPhase()
