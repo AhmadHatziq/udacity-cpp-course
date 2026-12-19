@@ -20,6 +20,7 @@ class Vehicle;
 // Also, the class should define an std::dequeue called _queue, which stores objects of type TrafficLightPhase. 
 // Also, there should be an std::condition_variable as well as an std::mutex as private members. 
 
+// Template class accepts any type as input as is more generic 
 template <class T>
 class MessageQueue
 {
