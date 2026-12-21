@@ -26,7 +26,29 @@ class MessageQueue
 {
 public:
 
+    // Send method - Takes rvalue reference of type T (intended to be TrafficLightPhase), returns void type 
+    // The '&&' ensures declares an rvalue reference parameter, which accepts temporary or existing objects for moving (using std::move())
+    // The rvalue reference enables move semantics. 
+    // Other similar syntaxes: 
+    //      int* ptr = &x;     // & obtains the memory address of x
+    //      int& ref = x;      // & declares an lvalue reference
+    //      int&& rref = 10;   // && declares an rvalue reference
+    void send(T&& messageToSend);
+
+    // Receive method - Returns an object of type T by value. 
+    // T is intended to be TrafficLightPhase 
+    T receive(); 
+
 private:
+
+    // Double ended queue intended to store messages of type T 
+    std::deque<T> _queue; 
+
+    // Mutex to support concurrency 
+    std::mutex _mutex; 
+
+    // Condition variable to support receiving threads when the queue is empty & notify them when new messages are available 
+    std::condition_variable _condition; 
     
 };
 
