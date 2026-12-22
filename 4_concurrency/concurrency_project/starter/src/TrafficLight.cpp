@@ -11,7 +11,7 @@
 template <typename T>
 T MessageQueue<T>::receive()
 {
-    // TODO: FP.5a : The method receive should use std::unique_lock<std::mutex> and _condition.wait() 
+    // TODO: FP.5a : The method 'receive' should use std::unique_lock<std::mutex> and _condition.wait() 
     // to wait for and receive new messages and pull them from the queue using move semantics. 
     // The received object should then be returned by the receive function. 
 }
@@ -19,10 +19,32 @@ T MessageQueue<T>::receive()
 template <typename T>
 void MessageQueue<T>::send(T &&msg)
 {
-    // TODO: FP.4a : The method send should use the mechanisms std::lock_guard<std::mutex> 
+    // TODO: FP.4a : The method 'send' should use the mechanisms std::lock_guard<std::mutex> 
     // as well as _condition.notify_one() to add a new message to the queue and afterwards send a notification.
 }
 */
+
+// 'send()' is the producer. 'receive()' is the consumer. 
+template <typename T> 
+void MessageQueue<T>::send(T&& messageToSend)
+{
+    // FP.4a : The method 'send' should use the mechanisms std::lock_guard<std::mutex> 
+    // as well as _condition.notify_one() to add a new message to the queue and afterwards send a notification
+    
+    {
+        // Acquire mutex using lock_guard. Prevent other threads from using the same mutex to modifying the shared queue 
+        std::lock_guard<std::mutex> lock(_mutex); 
+
+        // Move the argument message to the back of the queue 
+        _queue.push_back(std::move(messageToSend));
+        
+        // At the end of scope, mutex is automatically released via RAII
+    }
+    
+    // Notify one waiting consumer thread via condition variable 
+    // Consumer will acquire the mutex and evaluate predicate function before proceeding. 
+    _condition.notify_one(); 
+}
 
 /* Implementation of class "TrafficLight" */
 
