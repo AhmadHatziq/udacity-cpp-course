@@ -35,7 +35,7 @@ void WaitingVehicles::permitEntryToFirstInQueue()
     auto firstVehicle = _vehicles.begin();
 
     // fulfill promise and send signal back that permission to enter has been granted
-    firstPromise->set_value();
+    firstPromise->set_value(); // No value is sent but shared state is used to indicate promise has been fulfilled 
 
     // remove front elements from both queues
     _vehicles.erase(firstVehicle);
@@ -88,11 +88,14 @@ void Intersection::addVehicleToQueue(std::shared_ptr<Vehicle> vehicle)
     lck.unlock();
 
     // add new vehicle to the end of the waiting line
+    // void is used as no actual data is being sent b/w promise-future. Shared state is being used to signal that an event has ocurred. 
+    // The intersection will fulfill the promise when it is the vehicle's turn to enter 
+    // Vehicle will wait until promise is fulfilled, then enter the intersection 
     std::promise<void> prmsVehicleAllowedToEnter;
     std::future<void> ftrVehicleAllowedToEnter = prmsVehicleAllowedToEnter.get_future();
     _waitingVehicles.pushBack(vehicle, std::move(prmsVehicleAllowedToEnter));
 
-    // wait until the vehicle is allowed to enter
+    // wait until the vehicle is allowed to enter via future
     ftrVehicleAllowedToEnter.wait();
     lck.lock();
     std::cout << "Intersection #" << _id << ": Vehicle #" << vehicle->getID() << " is granted entry." << std::endl;
@@ -118,6 +121,7 @@ void Intersection::setIsBlocked(bool isBlocked)
 }
 
 // virtual function which is executed in a thread
+// Starts traffic light phase cycling and waiting vehicle queue processing
 void Intersection::simulate() // using threads + promises/futures + exceptions
 {
     // FP.6a : In Intersection.h, add a private member _trafficLight of type TrafficLight. At this position, start the simulation of _trafficLight.
@@ -128,6 +132,7 @@ void Intersection::simulate() // using threads + promises/futures + exceptions
 
 }
 
+// Counterpar tto addVehicleToQueue() 
 void Intersection::processVehicleQueue()
 {
     // print id of the current thread
