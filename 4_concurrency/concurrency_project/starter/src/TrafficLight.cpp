@@ -99,7 +99,7 @@ void TrafficLight::waitForGreen()
 
 void TrafficLight::simulate()
 {
-    // TODO: FP.2b : Finally, the private method „cycleThroughPhases“ should be started in a thread when the public method „simulate“ is called. 
+    // FP.2b : Finally, the private method „cycleThroughPhases“ should be started in a thread when the public method „simulate“ is called. 
     // To do this, use the thread queue in the base class. 
 
     // cycleThroughPhases() has an infinite loop and must be called via a seperate thread. Else will be blocked forever 

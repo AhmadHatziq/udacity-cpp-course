@@ -59,6 +59,7 @@ private:
     TrafficLight _trafficLight;       // traffic light that controls the intersection;
     bool _isBlocked;                  // flag indicating wether the intersection is blocked by a vehicle
     std::atomic<bool> _stopRequested; // flag to stop the processVehicleQueue loop
+    TrafficLight _trafficLight;       // Traffic light object to manage the traffic light phases at the intersection 
 };
 
 #endif
