@@ -30,11 +30,17 @@ void Graphics::simulate()
     
     // Calculate total frames based on duration and fps
     int totalFrames = _simulationDuration * _fps;
+
+    auto frameInterval = std::chrono::milliseconds(1000 / _fps);
+    auto nextFrameTime = std::chrono::steady_clock::now();
     
     while (_frameCount < totalFrames)
     {
         // sleep at every iteration to reduce CPU usage
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        // std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+        // Calculate when the next frame should be generated
+        nextFrameTime += frameInterval;
 
         // update graphics
         this->drawTrafficObjects();
@@ -47,6 +53,9 @@ void Graphics::simulate()
         {
             std::cout << "Simulation progress: " << _frameCount / _fps << "/" << _simulationDuration << " seconds" << std::endl;
         }
+
+        // Wait until the scheduled frame time
+        std::this_thread::sleep_until(nextFrameTime);
     }
 }
 
