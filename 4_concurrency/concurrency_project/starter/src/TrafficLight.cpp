@@ -114,8 +114,8 @@ void TrafficLight::cycleThroughPhases()
                 _currentPhase = TrafficLightPhase::green; 
             }
 
-            // Send the updated phase to message queue
-            // Note: MessageQueue class will be implemented in FP3 
+            // Publish the phase to the message queue using move semantics
+            // .send() handles mutex acquisition, queue insertion, mutex release and condition variable notification 
             TrafficLightPhase phaseToSend = _currentPhase;
             _messageQueue.send(std::move(phaseToSend));
 
