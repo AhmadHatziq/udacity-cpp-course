@@ -78,9 +78,23 @@ TrafficLight::TrafficLight()
 
 void TrafficLight::waitForGreen()
 {
-    // TODO:FP.5b : add the implementation of the method waitForGreen, in which an infinite while-loop 
+    // FP.5b : add the implementation of the method waitForGreen, in which an infinite while-loop 
     // runs and repeatedly calls the receive function on the message queue. 
     // Once it receives TrafficLightPhase::green, the method returns.
+
+    while (true) {
+
+        // Retrieve the phase from the MessageQueue 
+        // Note: The 'receive()' function blocks and waits for an event via condition variable
+        //       If the queue is empty, receive() blocks this calling thread  
+        TrafficLightPhase receivedPhase = _messageQueue.receive(); 
+
+        if (receivedPhase == TrafficLightPhase::green) {
+            return; 
+        }
+
+        // Otherwise, repeat the loop and process the next message 
+    }
 }
 
 void TrafficLight::simulate()
