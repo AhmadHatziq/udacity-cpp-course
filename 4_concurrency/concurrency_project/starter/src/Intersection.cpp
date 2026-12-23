@@ -90,20 +90,35 @@ void Intersection::addVehicleToQueue(std::shared_ptr<Vehicle> vehicle)
     // add new vehicle to the end of the waiting line
     // void is used as no actual data is being sent b/w promise-future. Shared state is being used to signal that an event has ocurred. 
     // The intersection will fulfill the promise when it is the vehicle's turn to enter 
-    // Vehicle will wait until promise is fulfilled, then enter the intersection 
+    // Vehicle will wait until promise is fulfilled, then will wait for a green light before entering the intersection 
     std::promise<void> prmsVehicleAllowedToEnter;
     std::future<void> ftrVehicleAllowedToEnter = prmsVehicleAllowedToEnter.get_future();
     _waitingVehicles.pushBack(vehicle, std::move(prmsVehicleAllowedToEnter));
 
-    // wait until the vehicle is allowed to enter via future
+    // wait until the vehicle is allowed to enter the intersection via future
     ftrVehicleAllowedToEnter.wait();
     lck.lock();
     std::cout << "Intersection #" << _id << ": Vehicle #" << vehicle->getID() << " is granted entry." << std::endl;
     std::cout << "Intersection #" << _id << ": Traffic light is " << (_trafficLight.getCurrentPhase()==TrafficLightPhase::red ? "red" : "green")  << std::endl;    
     lck.unlock();
 
-    // TODO FP.6b : use the methods TrafficLight::getCurrentPhase and TrafficLight::waitForGreen to block the execution until the traffic light turns green.
-    lck.unlock();
+    // FP.6b : use the methods TrafficLight::getCurrentPhase and TrafficLight::waitForGreen to block the execution until the traffic light turns green.
+    // Vehicle promise is fulfilled but must still wait for a green light before entering the intersection 
+
+    // No need to use mutex lock/unlock as concurrency is encapsulated into the MessageQueue class 
+    // lck.lock(); lck.unlock(); 
+
+    // If current phase is red, block and wait for green 
+    TrafficLightPhase currentPhase = _trafficLight.getCurrentPhase(); // Get snapshot to prevent querying a potentially changing state 
+    if (currentPhase == TrafficLightPhase::red) {
+        _trafficLight.waitForGreen(); 
+    } else if (currentPhase == TrafficLightPhase::green) {
+        return; 
+    }
+
+    // Execution continues here after waitForGreen() returns 
+    return; 
+
 }
 
 void Intersection::vehicleHasLeft(std::shared_ptr<Vehicle> vehicle)
@@ -132,7 +147,7 @@ void Intersection::simulate() // using threads + promises/futures + exceptions
 
 }
 
-// Counterpar tto addVehicleToQueue() 
+// Counterpart to addVehicleToQueue() 
 void Intersection::processVehicleQueue()
 {
     // print id of the current thread
