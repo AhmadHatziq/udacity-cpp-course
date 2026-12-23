@@ -51,3 +51,8 @@ build/
 *CMakeFiles/
 *cmake_install.cmake
 Makefile
+
+# Concurrency project video files 
+4_concurrency/concurrency_project/starter/data/traffic_simulation.mp4
+*traffic_simulation.mp4*
+*.DS_Store*
