@@ -7,15 +7,45 @@
 
 /* Implementation of class "MessageQueue" */
 
-/* 
-template <typename T>
-T MessageQueue<T>::receive()
-{
-    // TODO: FP.5a : The method 'receive' should use std::unique_lock<std::mutex> and _condition.wait() 
-    // to wait for and receive new messages and pull them from the queue using move semantics. 
-    // The received object should then be returned by the receive function. 
-}
+/*
+    receive will: 
+    - Acquire the mutex 
+    - Check if the queue contains any messages using a predicate 
+    - If the queue is empty, release the mutex & wait on the condition variable 
+    - When the condition variable wakes it up, reacquire the mutex and reevaluate the predicate 
+    - Extract a message from the queue 
+    - Return the message and release the mutex via RAII 
 */
+template<typename T> 
+T MessageQueue<T>::receive() 
+{
+    // FP.5a : The method 'receive' should use std::unique_lock<std::mutex> and _condition.wait() 
+    // to wait for and receive new messages and pull them from the queue using move semantics. 
+    // The received object should then be returned by the receive function.
+
+    // Construct a unique_lock object called 'lock', which acquires the _mutex 
+    std::unique_lock<std::mutex> lock(_mutex); 
+
+    // Using the condition variable, evaluate the predicate. 
+    // If the queue is empty, wait() releases the mutex
+    // Upon waking, will reacquire the mutex and check predicate. If queue is not empty, will proceed. 
+    // .wait() accepts 2 arguments: 
+    //  1. lock - the std::unique_lock object
+    //  2. [this]{ return ... } - The lambda function representing the predicate which is checked before waiting and after each wakeup, while holding mutex
+    _condition.wait(lock, [this]{
+        return !_queue.empty();
+    });
+
+    // Move the message from the front of the queue 
+    T extractedMessage = std::move(_queue.front()); 
+
+    // Pop the message from the queue. Items are inserted via 'push_back()' in send(). 
+    // Implements FIFO  
+    _queue.pop_front(); 
+
+    return extractedMessage; 
+    // Mutex is released once goes out of scope and returns 
+}
 
 // 'send()' is the producer. 'receive()' is the consumer. 
 template <typename T> 
